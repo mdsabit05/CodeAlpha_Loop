@@ -1,0 +1,25 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "loop-social",
+	"main": "worker/index.js",
+	"compatibility_date": "2026-12-01",
+	// The static frontend (public/) is served by Cloudflare directly.
+	// Only /api and /uploads requests run the Worker code.
+	"assets": {
+		"directory": "./public",
+		"run_worker_first": [
+			"/api/*",
+			"/uploads/*"
+		]
+	},
+	// D1 is Cloudflare's SQLite. Users, posts, comments, likes, followers and
+	// uploaded images all live here. Leaving database_id out lets
+	// `wrangler deploy` create the database for you.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "loop-social-db",
+			"database_id": "9c400f3b-f8c1-477c-8ad1-764b6d4d845c"
+		}
+	]
+}

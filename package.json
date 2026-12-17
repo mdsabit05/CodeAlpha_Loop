@@ -1,0 +1,23 @@
+{
+  "name": "loop-social",
+  "version": "1.0.0",
+  "description": "Mini social media app: profiles, posts, comments, likes and follows.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --no-warnings --watch server.js",
+    "setup-db:postgres": "node scripts/setup-db.js",
+    "cf:dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "hono": "^5.0.3",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.175.0"
+  }
+}
