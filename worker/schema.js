@@ -1,4 +1,4 @@
-// Applied automatically on the first request (every statement is IF NOT EXISTS).
+
 export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

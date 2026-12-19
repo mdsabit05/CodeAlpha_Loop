@@ -8,7 +8,7 @@ const jwt = require("jsonwebtoken");
 
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || "dev-only-secret";
-const pool = require("./db"); // local SQLite (see db.js)
+const pool = require("./db"); 
 
 const app = express();
 const UPLOAD_DIR = path.join(
@@ -16,7 +16,7 @@ const UPLOAD_DIR = path.join(
   "uploads",
 );
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-// photo posts and profile pictures carry a base64 image
+
 const bigJson = express.json({ limit: "8mb" });
 app.post("/api/posts", bigJson);
 app.put("/api/me", bigJson);
@@ -46,7 +46,7 @@ function auth(required = true) {
   };
 }
 
-// Accepts a data URL (jpeg/png/webp, max 5 MB), stores it on disk, returns its public path.
+
 function saveImage(dataUrl) {
   const m = /^data:image\/(jpeg|png|webp);base64,/.exec(dataUrl.slice(0, 40));
   if (!m) return null;
@@ -66,7 +66,7 @@ function removeImage(url) {
 
 const USER_COLS = `u.id, u.username, u.display_name, u.bio, u.avatar_hue, u.avatar_url, u.banner_url, u.created_at`;
 
-// Reused post projection: counts + whether the current user ($1) liked it.
+
 const POST_SELECT = `
   SELECT p.id, p.content, p.image_url, p.created_at,
          u.id AS user_id, u.username, u.display_name, u.avatar_hue, u.avatar_url,
@@ -256,16 +256,27 @@ app.put(
     if (bio.length > 160)
       return fail(res, 400, "Bio is limited to 160 characters.");
     const cur = (
-      await pool.query("SELECT avatar_url, banner_url FROM users WHERE id = $1", [req.userId])
+      await pool.query(
+        "SELECT avatar_url, banner_url FROM users WHERE id = $1",
+        [req.userId],
+      )
     ).rows[0];
     // For each image: a new data URL replaces it, remove_* clears it, otherwise keep it.
     const next = {};
-    for (const [field, col] of [["avatar", "avatar_url"], ["banner", "banner_url"]]) {
+    for (const [field, col] of [
+      ["avatar", "avatar_url"],
+      ["banner", "banner_url"],
+    ]) {
       next[col] = cur[col];
       const raw = typeof req.body[field] === "string" ? req.body[field] : "";
       if (raw) {
         const saved = saveImage(raw);
-        if (!saved) return fail(res, 400, "That image could not be used. Choose a JPG, PNG or WebP under 5 MB.");
+        if (!saved)
+          return fail(
+            res,
+            400,
+            "That image could not be used. Choose a JPG, PNG or WebP under 5 MB.",
+          );
         next[col] = saved;
       } else if (req.body["remove_" + field]) {
         next[col] = null;
@@ -276,7 +287,8 @@ app.put(
      RETURNING id, username, display_name, bio, avatar_hue, avatar_url, banner_url`,
       [displayName, bio, next.avatar_url, next.banner_url, req.userId],
     );
-    for (const col of ["avatar_url", "banner_url"]) if (cur[col] && cur[col] !== next[col]) removeImage(cur[col]);
+    for (const col of ["avatar_url", "banner_url"])
+      if (cur[col] && cur[col] !== next[col]) removeImage(cur[col]);
     res.json(rows[0]);
   }),
 );
@@ -479,7 +491,8 @@ app.delete(
 // ---------- errors ----------
 app.use("/api", (req, res) => fail(res, 404, "Unknown endpoint."));
 app.use((err, req, res, next) => {
-  if (err.type === 'entity.too.large') return fail(res, 413, 'That upload is too large. Try a smaller photo.');
+  if (err.type === "entity.too.large")
+    return fail(res, 413, "That upload is too large. Try a smaller photo.");
   console.error(err);
   fail(res, 500, "Something went wrong on our side. Try again.");
 });

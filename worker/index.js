@@ -1,11 +1,10 @@
-// Loop on Cloudflare Workers: Hono API + D1 (SQLite) database.
-// Mirrors the routes of the local Express server (server.js).
+
 import { Hono } from "hono";
 import { SCHEMA } from "./schema.js";
 
 const app = new Hono();
 
-// ---------- crypto (Web Crypto, no Node dependencies) ----------
+
 const te = new TextEncoder();
 const b64u = (buf) =>
   btoa(String.fromCharCode(...new Uint8Array(buf)))

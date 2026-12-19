@@ -1,4 +1,4 @@
-// Creates the database (if missing) and applies db/schema.sql.
+
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
